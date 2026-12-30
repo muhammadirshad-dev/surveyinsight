@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The only address this page may contact is Ollama on your own computer. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src http://127.0.0.1:11434; base-uri 'none'; form-action 'none'">
+  <title>SurveyInsight: themes from student feedback, on your own computer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>SurveyInsight</h1>
+    <p class="lead">Group feedback comments into themes, with counts and example quotes, without sending them anywhere.</p>
+    <p class="private">Works offline. Comments are not uploaded or saved. Only your theme list is remembered in this browser.</p>
+
+    <p class="file"><label for="csv-file">Open a survey export (.csv, .tsv or .txt)</label> <input id="csv-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></p>
+    <div id="columns" hidden>
+      <label for="column">Which column holds the comments? The other columns are thrown away.</label>
+      <select id="column"></select>
+      <p><button id="use-column" type="button">Use this column</button></p>
+    </div>
+
+    <label for="comments">Comments, one per line</label>
+    <textarea id="comments" rows="10"></textarea>
+
+    <label for="names">Names to hide, separated by commas (staff and students)</label>
+    <input id="names" type="text" autocomplete="off">
+
+    <details>
+      <summary>Themes and settings</summary>
+      <label for="themes">Themes, one per line as "Theme: word, phrase"</label>
+      <textarea id="themes" rows="9"></textarea>
+      <p><button id="reset" type="button" class="plain">Restore sample themes</button></p>
+      <label for="minimum">Show example quotes only for themes with at least this many comments</label>
+      <input id="minimum" type="number" min="1" max="50" value="3">
+    </details>
+
+    <p><button id="analyse" type="button">Find themes</button> <button id="example" type="button" class="plain">Try an example</button></p>
+    <p id="status" role="status"></p>
+
+    <section id="report" hidden>
+      <p id="summary"></p>
+
+      <section class="screen-only" aria-labelledby="urgent-title">
+        <h2 id="urgent-title">Read these first</h2>
+        <p class="warning">These comments may need a person's attention. The check is simple and English-only: it raises false alarms and it <strong>will miss some</strong>. Read every comment, and follow your institution's safeguarding procedure.</p>
+        <ul id="urgent"></ul>
+        <p><button id="urgent-csv" type="button" class="plain">Download flagged comments (CSV)</button></p>
+      </section>
+
+      <h2>Themes</h2>
+      <p id="method"></p>
+      <ol id="groups"></ol>
+      <p id="rest"></p>
+
+      <details class="screen-only">
+        <summary>Read all comments</summary>
+        <ul id="all"></ul>
+      </details>
+
+      <h2 class="screen-only">Share the report</h2>
+      <label class="check"><input id="approve" type="checkbox"> I have read the example quotes and theme names, and none of them identifies a person.</label>
+      <p><button id="download" type="button" disabled>Download report (CSV)</button> <button id="print" type="button" class="plain" disabled>Print report</button></p>
+
+      <details>
+        <summary>Optional: help from local AI models</summary>
+        <p>Needs <a href="https://ollama.com" rel="noreferrer">Ollama</a> on this computer. See the README.</p>
+        <p><button id="connect" type="button">Find my models</button></p>
+        <label for="embed-model">Embedding model (groups comments by meaning)</label>
+        <select id="embed-model" disabled></select>
+        <label for="threshold">How similar comments must be to share a group</label>
+        <input id="threshold" type="range" min="0.3" max="0.9" step="0.05" value="0.6">
+        <p><button id="group" type="button" disabled>Group by meaning</button></p>
+        <label for="text-model">Text model (second look for urgent comments)</label>
+        <select id="text-model" disabled></select>
+        <p><button id="look" type="button" disabled>Look for more comments to read first</button> <button id="stop" type="button" class="plain" disabled>Stop</button></p>
+        <p id="ai-status" role="status"></p>
+      </details>
+    </section>
+
+    <p class="note">SurveyInsight produces a draft summary. A person checks it before it is shared. Hiding identifiers is not a guarantee of anonymity: writing style or details can still identify someone.</p>
+    <noscript><p>SurveyInsight needs JavaScript to work.</p></noscript>
+  </main>
+  <script src="insight.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
